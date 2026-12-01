@@ -1,0 +1,252 @@
+{
+  "rules": [
+    {
+      "rule_id": "GAA_CHANNEL_RELEASE_VAR",
+      "arch_scope": "GAA",
+      "circuit_scope": "*",
+      "domain_scope": "*",
+      "required_tags": ["ANOMALY_SIG"],
+      "any_tags": ["ION_DROP", "VTH_SHIFT", "R_UP"],
+      "param_conditions": [
+        {"source_type": "NANO_PROBING", "key": "ion_drop_pct", "op": "gte", "value": 15.0}
+      ],
+      "hypothesis_code": "GAA-H1",
+      "hypothesis_title": "GAA 나노시트/채널 릴리즈·두께/형상 불균일",
+      "mechanism_summary": "채널 릴리즈 식각 편차, 시트 간 간격/두께 변동, 모서리 라운딩 차이로 게이트 제어력과 채널 전도도가 변화",
+      "base_confidence": 0.60,
+      "predictions": [
+        {"aspect": "Location", "positive_prediction": "적층 채널 시트 및 게이트 랩어라운드 계면", "negative_prediction": "채널 시트 구조가 전 층에서 균일하면 약화", "weight": 2.5},
+        {"aspect": "Morphology", "positive_prediction": "시트 두께 편차, 단차, 릴리즈 잔류/언더컷 또는 시트 변형", "negative_prediction": "시트 프로파일과 간격이 설계/정상부와 동일하면 약화", "weight": 3.0},
+        {"aspect": "Composition", "positive_prediction": "채널/잔류 SiGe 또는 계면 조성 편차", "negative_prediction": "조성 편차 없이 구조만 정상인 경우 약화", "weight": 2.0},
+        {"aspect": "Crystallinity", "positive_prediction": "채널 결정 방향/변형률 또는 격자 결함 국부 변화", "negative_prediction": "결정성 결함이 전혀 없으면 약화", "weight": 1.5},
+        {"aspect": "Distribution", "positive_prediction": "불량 소자/셀 채널에서 반복적 또는 국부적 편차", "negative_prediction": "정상 소자에서도 동일 편차가 나타나면 약화", "weight": 2.5},
+        {"aspect": "Interface", "positive_prediction": "채널-게이트 계면 거칠기 또는 계면층 불균일", "negative_prediction": "계면이 매끄럽고 균일하면 약화", "weight": 2.5}
+      ],
+      "discriminators": [
+        "정상 소자 대비 적층 채널 두께/간격 정량 비교",
+        "게이트 랩어라운드 영역 STEM-HAADF/EDS 라인프로파일 비교"
+      ]
+    },
+    {
+      "rule_id": "GAA_INNER_SPACER_DEFECT",
+      "arch_scope": "GAA",
+      "circuit_scope": "*",
+      "domain_scope": "*",
+      "required_tags": ["ANOMALY_SIG"],
+      "any_tags": ["LEAKAGE_UP", "CAP_OR_TIMING_SHIFT", "R_UP"],
+      "param_conditions": [],
+      "hypothesis_code": "GAA-H2",
+      "hypothesis_title": "GAA Inner Spacer 형상·리세스·충진 결함",
+      "mechanism_summary": "Inner spacer 리세스 깊이 편차, void/공극, 유전막 조성/두께 이상으로 소스/드레인과 게이트 간 격리 및 기생 커패시턴스·누설이 변함",
+      "base_confidence": 0.58,
+      "predictions": [
+        {"aspect": "Location", "positive_prediction": "채널 양단 Inner spacer 위치 및 S/D 인접 경계", "negative_prediction": "Inner spacer 영역에 이상이 전혀 없으면 약화", "weight": 3.0},
+        {"aspect": "Morphology", "positive_prediction": "스페이서 리세스 불균일, 내부 void 또는 충진 공백", "negative_prediction": "스페이서 충진과 프로파일이 건전하면 약화", "weight": 3.0},
+        {"aspect": "Composition", "positive_prediction": "스페이서/인접막 원소 침투 또는 조성 변화", "negative_prediction": "조성 변화 미확인 시 조성 기인 약화", "weight": 2.0},
+        {"aspect": "Crystallinity", "positive_prediction": "해당 절연/반응 구역 국부 상/구조 변화", "negative_prediction": "특이 상변화 미확인 시 약화", "weight": 1.0},
+        {"aspect": "Distribution", "positive_prediction": "불량 소자/노드 중심 국부 발생", "negative_prediction": "정상 영역과 동일하면 약화", "weight": 2.5},
+        {"aspect": "Interface", "positive_prediction": "Inner spacer-채널/S/D 계면 박리 또는 공극", "negative_prediction": "계면 밀착이 건전하면 약화", "weight": 2.5}
+      ],
+      "discriminators": [
+        "불량 vs 정상 소자 Inner spacer 깊이 및 void 유무 비교",
+        "EDS/EELS로 스페이서 경계 원소 확산 확인"
+      ]
+    },
+    {
+      "rule_id": "GAA_EPITAXY_SOURCE_DRAIN",
+      "arch_scope": "GAA",
+      "circuit_scope": "*",
+      "domain_scope": "FEOL",
+      "required_tags": ["ANOMALY_SIG"],
+      "any_tags": ["R_UP", "ION_DROP", "VTH_SHIFT"],
+      "param_conditions": [],
+      "hypothesis_code": "GAA-H3",
+      "hypothesis_title": "GAA 에피택시(S/D) 성장·머지·계면 결함",
+      "mechanism_summary": "에피 성장 프로파일/머지 불완전, 계면 결함 또는 원소 편석으로 소스/드레인 직렬저항 및 채널 응력·전달 특성이 변함",
+      "base_confidence": 0.55,
+      "predictions": [
+        {"aspect": "Location", "positive_prediction": "소스/드레인 에피 영역 및 채널/스페이서 접합 계면", "negative_prediction": "S/D 에피 영역 이상 미확인 시 약화", "weight": 2.5},
+        {"aspect": "Morphology", "positive_prediction": "에피 머지 공백/보이드, 패싯 편차 또는 높이 차이", "negative_prediction": "에피 형상 및 머지가 정상과 동일하면 약화", "weight": 2.5},
+        {"aspect": "Composition", "positive_prediction": "에피 도펀트/조성 불균일 또는 계면 편석", "negative_prediction": "조성 차이 미확인 시 약화", "weight": 2.0},
+        {"aspect": "Crystallinity", "positive_prediction": "적층 결함, 전위(dislocation) 또는 격자 결함", "negative_prediction": "결정 결함 미확인 시 약화", "weight": 2.0},
+        {"aspect": "Distribution", "positive_prediction": "불량 소자/셀 중심 국부 또는 패턴 의존적 분포", "negative_prediction": "정상 소자와 차이 없으면 약화", "weight": 2.0},
+        {"aspect": "Interface", "positive_prediction": "에피-채널 또는 에피-스페이서/콘택 계면 불연속", "negative_prediction": "계면이 연속적이고 결함 없으면 약화", "weight": 2.5}
+      ],
+      "discriminators": [
+        "불량 vs 정상 소자 S/D 에피 결함 밀도 및 형상 비교",
+        "STEM-HAADF/EDS로 계면 연속성 및 조성 편차 확인"
+      ]
+    },
+    {
+      "rule_id": "FINFET_FIN_PROFILE_AND_STI",
+      "arch_scope": "FINFET",
+      "circuit_scope": "*",
+      "domain_scope": "*",
+      "required_tags": ["ANOMALY_SIG"],
+      "any_tags": ["ION_DROP", "LEAKAGE_UP", "VTH_SHIFT"],
+      "param_conditions": [],
+      "hypothesis_code": "FIN-H1",
+      "hypothesis_title": "Fin 형상·식각 손상 또는 STI 계면 결함",
+      "mechanism_summary": "Fin 폭/높이 편차, Fin 풋팅/식각 손상, STI 계면 결함·트랩으로 채널 제어력 저하 또는 서브스레숄드/기판 누설 증가",
+      "base_confidence": 0.58,
+      "predictions": [
+        {"aspect": "Location", "positive_prediction": "Fin 채널 바디, Fin 상부/하부 및 STI 경계", "negative_prediction": "Fin/STI 영역 무관 시 약화", "weight": 2.5},
+        {"aspect": "Morphology", "positive_prediction": "Fin 폭 감소/불균일, 풋팅, STI 단차 또는 공극", "negative_prediction": "Fin 형상과 STI 프로파일이 정상과 동일하면 약화", "weight": 3.0},
+        {"aspect": "Composition", "positive_prediction": "계면 산화/질화 또는 도펀트/불순물 편석 가능성", "negative_prediction": "조성 이상 미확인 시 약화", "weight": 1.5},
+        {"aspect": "Crystallinity", "positive_prediction": "식각/응력에 의한 격자 왜곡 또는 결함 선", "negative_prediction": "결정성 결함 미확인 시 약화", "weight": 1.5},
+        {"aspect": "Distribution", "positive_prediction": "불량 트랜지스터/셀 위치에서 두드러짐", "negative_prediction": "정상 소자와 차이 없으면 약화", "weight": 2.5},
+        {"aspect": "Interface", "positive_prediction": "Fin-게이트 또는 Fin-STI 계면 불연속/거칠기", "negative_prediction": "계면이 건전하면 약화", "weight": 2.0}
+      ],
+      "discriminators": [
+        "인접 정상 Fin 대비 Fin 폭·높이 및 계면 거칠기 비교",
+        "누설 위치와 STI/게이트 에지 정합 여부"
+      ]
+    },
+    {
+      "rule_id": "MOL_BEOL_CONTACT_VIA_DEFECT",
+      "arch_scope": "*",
+      "circuit_scope": "*",
+      "domain_scope": "*",
+      "required_tags": ["ANOMALY_SIG"],
+      "any_tags": ["R_UP", "LEAKAGE_UP", "NO_HOTSPOT"],
+      "param_conditions": [
+        {"source_type": "NANO_PROBING", "key": "r_ratio", "op": "gte", "value": 1.3}
+      ],
+      "hypothesis_code": "INT-H1",
+      "hypothesis_title": "Contact / Via / Metal 계면 이상 또는 Void·단절",
+      "mechanism_summary": "콘택/비아 계면 산화·반응층·배리어 불연속 또는 보이드·단절로 접촉 저항 상승 또는 국부 전류 밀집·누설 유발",
+      "base_confidence": 0.57,
+      "predictions": [
+        {"aspect": "Location", "positive_prediction": "대상 Contact, Via, Metal 라인 또는 계면 영역", "negative_prediction": "대상 배선/콘택과 무관한 위치면 약화", "weight": 2.5},
+        {"aspect": "Morphology", "positive_prediction": "Void, Crack, Delamination, 라인 thinning 또는 계면층", "negative_prediction": "구조적 불연속 및 이상층 미확인 시 약화", "weight": 3.0},
+        {"aspect": "Composition", "positive_prediction": "계면 산화/질화, 원소 확산 또는 배리어 조성 편차", "negative_prediction": "조성 변화 미확인 시 조성 기인 약화", "weight": 2.0},
+        {"aspect": "Crystallinity", "positive_prediction": "국부 상/결정성 변화 또는 결함 가능성", "negative_prediction": "결정성 변화 미확인 시 약화", "weight": 1.0},
+        {"aspect": "Distribution", "positive_prediction": "불량 경로/노드 중심 국부 또는 특정 공정 구역 분포", "negative_prediction": "정상 영역과 차이 없으면 약화", "weight": 2.5},
+        {"aspect": "Interface", "positive_prediction": "바닥/측벽/배리어 계면의 박리·반응층·접촉 불연속", "negative_prediction": "계면 접합이 건전하고 연속적이면 약화", "weight": 2.5}
+      ],
+      "discriminators": [
+        "정상 세그먼트 vs 불량 세그먼트 계면·보이드 비교",
+        "나노프로빙 저항 상승 구간과 물리 결함 위치 정합"
+      ]
+    },
+    {
+      "rule_id": "SRAM_CELL_ASYMMETRY_R_LEAK",
+      "arch_scope": "*",
+      "circuit_scope": "SRAM",
+      "domain_scope": "*",
+      "required_tags": ["ANOMALY_SIG"],
+      "any_tags": ["R_UP", "LEAKAGE_UP", "CELL_FAIL"],
+      "param_conditions": [],
+      "hypothesis_code": "SRAM-H1",
+      "hypothesis_title": "SRAM 비트셀 대칭성 붕괴 유발 국부 구조·계면 결함",
+      "mechanism_summary": "Pull-up / Pull-down / Pass-gate 트랜지스터 또는 콘택/비아 간 국부 저항·누설 비대칭이 SNM 및 읽기/쓰기 마진을 저하",
+      "base_confidence": 0.57,
+      "predictions": [
+        {"aspect": "Location", "positive_prediction": "불량 비트셀의 PU/PD/PG 소자 또는 로컬 인터커넥트/콘택", "negative_prediction": "비트셀 내 이상 위치가 전무하면 약화", "weight": 3.0},
+        {"aspect": "Morphology", "positive_prediction": "대칭 쌍(pair) 간 치수/형상 비대칭, void 또는 계면 단차", "negative_prediction": "대칭 쌍 간 구조 차이가 전혀 없으면 약화", "weight": 2.5},
+        {"aspect": "Composition", "positive_prediction": "국부 확산/금속 반응 또는 조성 비대칭", "negative_prediction": "조성 비대칭 미확인 시 약화", "weight": 2.0},
+        {"aspect": "Crystallinity", "positive_prediction": "국부 결정립/변형률 비대칭 가능성", "negative_prediction": "결정성 차이 미확인 시 약화", "weight": 1.0},
+        {"aspect": "Distribution", "positive_prediction": "불량 비트셀에 국한되며 인접 정상 셀과 대비됨", "negative_prediction": "인접 정상 셀에서도 동일 비대칭이 반복되면 약화", "weight": 3.0},
+        {"aspect": "Interface", "positive_prediction": "콘택/게이트/에피 계면의 국부 열화 또는 불연속", "negative_prediction": "계면 상태가 대칭이고 건전하면 약화", "weight": 2.0}
+      ],
+      "discriminators": [
+        "동일 비트셀 내 좌/우 대칭 소자·콘택 쌍 TEM/EDS 비교",
+        "인접 정상 비트셀 대비 불량 셀 특이 결함 유무"
+      ]
+    },
+    {
+      "rule_id": "LOGIC_PATH_RESISTANCE_TIMING",
+      "arch_scope": "*",
+      "circuit_scope": "LOGIC",
+      "domain_scope": "*",
+      "required_tags": ["ANOMALY_SIG"],
+      "any_tags": ["R_UP", "CAP_OR_TIMING_SHIFT", "LEAKAGE_UP"],
+      "param_conditions": [],
+      "hypothesis_code": "LOG-H1",
+      "hypothesis_title": "로직 경로 인터커넥트·콘택·비아 저항/기생 특성 이상",
+      "mechanism_summary": "핵심 신호 경로의 콘택/비아/메탈 세그먼트 저항 증가 또는 국부 누설이 RC 지연 및 타이밍 마진 열화를 유발",
+      "base_confidence": 0.55,
+      "predictions": [
+        {"aspect": "Location", "positive_prediction": "지정 신호 경로 상의 콘택, 비아, 메탈 라인 또는 계면", "negative_prediction": "신호 경로와 무관한 위치면 약화", "weight": 2.5},
+        {"aspect": "Morphology", "positive_prediction": "비아/콘택 bottom void, 라인 thinning 또는 단차", "negative_prediction": "경로 구조가 건전하면 약화", "weight": 2.5},
+        {"aspect": "Composition", "positive_prediction": "배리어/라이너 불연속 또는 계면 원소 반응/확산", "negative_prediction": "조성/배리어 이상 미확인 시 약화", "weight": 2.0},
+        {"aspect": "Crystallinity", "positive_prediction": "메탈 그레인/텍스처 또는 국부 격자 이상 가능성", "negative_prediction": "결정성 변화 미확인 시 약화", "weight": 1.0},
+        {"aspect": "Distribution", "positive_prediction": "특정 넷/경로 또는 불량 영역 중심 국부 분포", "negative_prediction": "전체 기준선과 차이 없으면 약화", "weight": 2.0},
+        {"aspect": "Interface", "positive_prediction": "비아/콘택 바닥 계면 또는 라이너-코어 계면 열화", "negative_prediction": "계면 접합이 양호하면 약화", "weight": 2.0}
+      ],
+      "discriminators": [
+        "동일 넷/경로 내 정상 비아·콘택 vs 불량 위치 비교",
+        "나노프로빙 세그먼트별 저항 분배 결과와 물리 위치 정합"
+      ]
+    },
+    {
+      "rule_id": "DCIM_ARRAY_COMPUTE_PATH_ANOMALY",
+      "arch_scope": "*",
+      "circuit_scope": "DCIM",
+      "domain_scope": "*",
+      "required_tags": ["ANOMALY_SIG"],
+      "any_tags": ["R_UP", "LEAKAGE_UP", "COMPUTE_SHIFT", "NO_HOTSPOT"],
+      "param_conditions": [],
+      "hypothesis_code": "DCIM-H1",
+      "hypothesis_title": "DCIM 연산·메모리 어레이 내 저항/누설/계면 편차",
+      "mechanism_summary": "아날로그/디지털 연산 경로 또는 어레이 셀·배선 구간의 저항/누설/계면 변동이 누적 전류·연산 출력 오차를 유발",
+      "base_confidence": 0.55,
+      "predictions": [
+        {"aspect": "Location", "positive_prediction": "연산 어레이 셀, 워드/비트/합산 경로 또는 계면 영역", "negative_prediction": "대상 어레이/경로 외 영역에만 존재하면 약화", "weight": 2.5},
+        {"aspect": "Morphology", "positive_prediction": "국부 공극, 계면 변형, 치수 편차 또는 단절", "negative_prediction": "구조적 이상 미확인 시 약화", "weight": 2.5},
+        {"aspect": "Composition", "positive_prediction": "계면 조성 구배, 확산 또는 오염 흔적", "negative_prediction": "조성 이상 미확인 시 약화", "weight": 2.0},
+        {"aspect": "Crystallinity", "positive_prediction": "해당 기능층/채널의 구조·결정성 편차 가능성", "negative_prediction": "결정성 편차 미확인 시 약화", "weight": 1.5},
+        {"aspect": "Distribution", "positive_prediction": "오차 발생 셀/라인 군과 상관된 분포", "negative_prediction": "오차와 무관한 무작위 분포면 약화", "weight": 2.5},
+        {"aspect": "Interface", "positive_prediction": "전극/콘택/절연 계면의 저항·결합 이상", "negative_prediction": "계면 상태가 양호하면 약화", "weight": 2.0}
+      ],
+      "discriminators": [
+        "연산 오차가 큰 셀/경로와 정상 셀/경로의 구조·조성 대조",
+        "다중 위치 샘플링으로 누적 오차 유발 위치 특정"
+      ]
+    }
+  ],
+  "nba_actions": [
+    {
+      "action_id": "STEM_DIFF_PAIR",
+      "title": "정상부 vs 불량부 동일 영역 STEM(HAADF/BF) 비교",
+      "target_aspects": ["Location", "Morphology", "Distribution", "Interface"],
+      "cost": 1.0,
+      "resolves": "구조·층·계면 변화가 불량 위치에 특이적인지(분포/국부성) 판별"
+    },
+    {
+      "action_id": "EDS_COMPOSITION_MAP",
+      "title": "계면/경계 영역 STEM-EDS 원소 맵 및 라인 프로파일",
+      "target_aspects": ["Composition", "Interface"],
+      "cost": 1.2,
+      "resolves": "원소 농도 구배·확산·오염 및 조성 불일치 여부 판별"
+    },
+    {
+      "action_id": "EELS_CHEMICAL_STATE",
+      "title": "EELS(Core-loss / Low-loss) 화학 결합·산화 상태 분석",
+      "target_aspects": ["Composition", "Interface"],
+      "cost": 1.6,
+      "resolves": "산화/반응층의 화학적 상태 및 경원소 거동 판별"
+    },
+    {
+      "action_id": "HRTEM_LATTICE_CHECK",
+      "title": "HRTEM / FFT 격자 주기성 및 상(Phase) 확인",
+      "target_aspects": ["Crystallinity", "Morphology"],
+      "cost": 1.5,
+      "resolves": "비정질화·상 변태·국부 격자 왜곡 여부 판별"
+    },
+    {
+      "action_id": "LAMELLA_THINNING_RECHECK",
+      "title": "박편 두께 재박막화 또는 저손상 최종 폴리싱 후 재관측",
+      "target_aspects": ["Composition", "Interface", "Morphology"],
+      "cost": 1.7,
+      "resolves": "두께/중첩/FIB 손상으로 발생한 UNVERIFIABLE 관측 해소"
+    },
+    {
+      "action_id": "ROI_RETARGET_AND_CUT",
+      "title": "앞단 좌표/오프셋 재정합 후 타겟 ROI 추가 단면 채취",
+      "target_aspects": ["Location", "Distribution", "Morphology"],
+      "cost": 1.9,
+      "resolves": "ROI 오프셋 또는 국부성으로 놓친 결함 위치 재확인"
+    }
+  ]
+}
